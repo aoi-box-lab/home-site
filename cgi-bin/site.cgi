@@ -42,19 +42,19 @@ cat <<EOF
 <style>
 *{box-sizing:border-box}
 body{background:#008080;font-family:"MS Sans Serif",Tahoma,sans-serif;text-align:center;margin:0;padding-bottom:34px;font-size:14px}
-.win{background:#c0c0c0;width:520px;max-width:94vw;margin:30px auto;padding:2px;
+.win{background:#c0c0c0;width:460px;max-width:94vw;margin:18px auto;padding:2px;
  box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #dfdfdf,inset -2px -2px #808080,inset 2px 2px #fff}
-.bar{background:#000080;color:#fff;text-align:left;height:20px;padding:2px 2px 2px 4px;font-weight:bold;font-size:13px;
+.bar{touch-action:none;background:#000080;color:#fff;text-align:left;height:20px;padding:2px 2px 2px 4px;font-weight:bold;font-size:13px;
  display:flex;align-items:center;justify-content:space-between;user-select:none;cursor:default}
 .bar .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:16px}
 .bar .btns{display:flex;align-items:center;flex:none}
 .bar button.x{width:16px;height:14px;padding:0;margin:0;font-size:10px;line-height:1;color:#000;background:#c0c0c0;
  border:0;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;
  display:flex;align-items:center;justify-content:center;cursor:pointer}
-.bar button.x:active{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px #808080}
+.bar button.x i{display:block;width:8px;height:7px;border:1px solid #000;border-top:2px solid #000}.bar button.x i.min{height:2px;border:0;background:#000;margin-top:5px}.bar button.x:active{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px #808080}
 .bar button.x.close{margin-left:2px}
 .count{font-size:42px;background:#000;color:#0f0;display:inline-block;padding:4px 18px;font-family:monospace}
-button,input{border:0;background:#c0c0c0;padding:5px 12px;font:inherit;color:#000;
+button{min-width:96px;height:26px}button,input{border:0;background:#c0c0c0;padding:4px 12px;font:inherit;color:#000;
  box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
 button:active{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px #808080}
 input{background:#fff;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a}
@@ -63,12 +63,12 @@ input{background:#fff;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080,inse
  min-width:280px;min-height:140px;margin:0;display:flex;flex-direction:column;overflow:hidden;text-align:center}
 #game .win{width:min(960px,96vw);height:82vh}
 .modal iframe{flex:1;width:100%;min-height:0;border:0;background:#fff}
-.grip{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;z-index:5}
-.win.inactive .bar{background:#808080}
+.griposition:absolute;right:1px;bottom:1px;width:14px;height:14px;cursor:nwse-resize;z-index:5;touch-action:none;background:repeating-linear-gradient(135deg,transparent 0 3px,#808080 3px 4px,#fff 4px 5px)}
+.win.inactive .bar{touch-action:none;background:#808080}
 #taskbar{position:fixed;left:0;right:0;bottom:0;height:30px;background:#c0c0c0;
  box-shadow:inset 0 1px #dfdfdf,inset 0 2px #fff;padding:3px;text-align:left;display:flex;gap:4px;z-index:9999}
 #taskbar button{padding:2px 10px;font-size:13px}
-pre{font-size:17px}
+pre{font-size:15px;margin:8px}p{margin:8px}
 </style>
 <div class=win><div class=bar><span class=title>個人サイト - 550円ルーター</span></div>
 <p>訪問者カウンタ</p><div class=count>$N</div>
@@ -81,28 +81,28 @@ cat <<EOF
 <p><button onclick="show('games')">ゲーム</button> <button onclick="show('rank')">ランキング</button></p>
 </div>
 
-<div class=modal id=auth><div class=win><div class=bar><span class=title>新規登録/ログイン</span><span class=btns><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class="x close" onclick="hide('auth')">×</button></span></div>
+<div class=modal id=auth><div class=win><div class=bar><span class=title>新規登録/ログイン</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('auth')">×</button></span></div>
 <p><button onclick="hide('auth');show('reg')">新規登録</button> <button onclick="hide('auth');show('login')">ログイン</button></p></div></div>
 
-<div class=modal id=reg><div class=win><div class=bar><span class=title>新規登録</span><span class=btns><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class="x close" onclick="hide('reg')">×</button></span></div>
+<div class=modal id=reg><div class=win><div class=bar><span class=title>新規登録</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('reg')">×</button></span></div>
 <p>あなたは ${VID} 番目の訪問者です</p>
 <form method=post><input type=hidden name=action value=register>
 <p><input name=pass type=password placeholder="パスワード"></p>
 <button>決定</button></form></div></div>
 
-<div class=modal id=login><div class=win><div class=bar><span class=title>ログイン</span><span class=btns><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class="x close" onclick="hide('login')">×</button></span></div>
+<div class=modal id=login><div class=win><div class=bar><span class=title>ログイン</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('login')">×</button></span></div>
 <form method=post><input type=hidden name=action value=login>
 <p>あなたは何人目の訪問者？ <input name=num size=6></p>
 <p><input name=pass type=password placeholder="パスワード"></p>
 <button>ログイン</button></form></div></div>
 
-<div class=modal id=games><div class=win><div class=bar><span class=title>ゲーム</span><span class=btns><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class="x close" onclick="hide('games')">×</button></span></div>
+<div class=modal id=games><div class=win><div class=bar><span class=title>ゲーム</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('games')">×</button></span></div>
 <p><button onclick="play()">Z軸テトリス</button></p></div></div>
 
-<div class=modal id=game><div class=win><div class=bar><span class=title>Z軸テトリス</span><span class=btns><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class="x close" onclick="hide('game')">×</button></span></div>
+<div class=modal id=game><div class=win><div class=bar><span class=title>Z軸テトリス</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('game')">×</button></span></div>
 <iframe id=frame></iframe></div></div>
 
-<div class=modal id=rank><div class=win><div class=bar><span class=title>ランキング</span><span class=btns><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class="x close" onclick="hide('rank')">×</button></span></div>
+<div class=modal id=rank><div class=win><div class=bar><span class=title>ランキング</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('rank')">×</button></span></div>
 <form method=post><input type=hidden name=action value=search>
 <input name=q size=6 placeholder="番号" required pattern="[0-9]+"> <button>ユーザー検索</button></form>
 <pre>
@@ -118,9 +118,9 @@ function hide(id){document.getElementById(id).style.display='none';if(id=='game'
  const t=document.querySelector('#taskbar [data-win="'+id+'"]');if(t)t.remove()}
 function rect(w){const r=w.getBoundingClientRect();w.style.transform='none';w.style.margin='0';w.style.left=r.left+'px';w.style.top=r.top+'px';w.style.width=r.width+'px';w.style.height=r.height+'px';return r}
 function maxWin(b){const w=b.closest('.win');
- if(w.dataset.max){const o=JSON.parse(w.dataset.old);w.style.left=o.l+'px';w.style.top=o.t+'px';w.style.width=o.w+'px';w.style.height=o.h+'px';delete w.dataset.max;b.textContent='□'}
+ if(w.dataset.max){const o=JSON.parse(w.dataset.old);w.style.left=o.l+'px';w.style.top=o.t+'px';w.style.width=o.w+'px';w.style.height=o.h+'px';delete w.dataset.max;w.style.maxWidth='96vw';b.innerHTML='<i></i>'}
  else{const r=rect(w);w.dataset.old=JSON.stringify({l:r.left,t:r.top,w:r.width,h:r.height});w.dataset.max=1;
-  w.style.left='0';w.style.top='0';w.style.width='100vw';w.style.height='calc(100vh - 30px)';w.style.maxWidth='none';b.textContent='❐'}
+  w.style.left='0';w.style.top='0';w.style.width='100vw';w.style.height='calc(100vh - 30px)';w.style.maxWidth='none';b.innerHTML='<i></i>'}
  front(w)}
 function minWin(b){const m=b.closest('.modal'),id=m.id;m.style.display='none';
  if(document.querySelector('#taskbar [data-win="'+id+'"]'))return;
@@ -143,5 +143,5 @@ document.querySelectorAll('.modal .win').forEach(w=>{
  w.querySelector('.bar').addEventListener('dblclick',e=>{if(!e.target.closest('button'))maxWin(w.querySelectorAll('.bar button')[1])});
  g.addEventListener('pointerdown',e=>drag(e,'size'));
 });
-</script><div id=taskbar></div>
+</script><div id=taskbar><button><b>スタート</b></button></div>
 EOF
