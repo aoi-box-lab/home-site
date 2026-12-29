@@ -45,7 +45,7 @@ body{background:#008080;font-family:sans-serif;text-align:center}
 .count{font-size:42px;background:#000;color:#0f0;display:inline-block;padding:4px 18px;font-family:monospace}
 button,input{border:2px outset #fff;background:#c0c0c0;padding:5px 12px;font:inherit}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35)}
-.modal .win{margin-top:12vh}
+.modal .win{margin-top:12vh;position:relative;resize:both;overflow:auto;min-width:280px;min-height:160px}
 .modal iframe{width:92vw;height:78vh;border:0;background:#fff}
 .x{padding:0 7px}
 pre{font-size:17px}
@@ -57,9 +57,12 @@ EOF
 [ -n "$WHO" ] && echo "<p>ログイン中: ${WHO}番</p>"
 [ -n "$MSG" ] && echo "<p>$MSG</p>"
 cat <<EOF
-<p><button onclick="show('reg')">新規登録</button> <button onclick="show('login')">ログイン</button></p>
+<p><button onclick="show('auth')">新規登録/ログイン</button></p>
 <p><button onclick="show('games')">ゲーム</button> <button onclick="show('rank')">ランキング</button></p>
 </div>
+
+<div class=modal id=auth><div class=win><div class=bar><span>新規登録/ログイン</span><button class=x onclick="hide('auth')">×</button></div>
+<p><button onclick="hide('auth');show('reg')">新規登録</button> <button onclick="hide('auth');show('login')">ログイン</button></p></div></div>
 
 <div class=modal id=reg><div class=win><div class=bar><span>新規登録</span><button class=x onclick="hide('reg')">×</button></div>
 <p>あなたは ${VID} 番目の訪問者です</p>
@@ -81,7 +84,7 @@ cat <<EOF
 
 <div class=modal id=rank><div class=win><div class=bar><span>ランキング</span><button class=x onclick="hide('rank')">×</button></div>
 <form method=post><input type=hidden name=action value=search>
-<input name=q size=6 placeholder="番号"> <button>ユーザー検索</button></form>
+<input name=q size=6 placeholder="番号" required pattern="[0-9]+"> <button>ユーザー検索</button></form>
 <pre>
 EOF
 sort -t: -k2 -nr "$SCORES" | head -20 | sed 's/^\([0-9]*\):/\1番  /'
@@ -91,5 +94,11 @@ cat <<'EOF'
 function show(id){document.getElementById(id).style.display='block'}
 function hide(id){document.getElementById(id).style.display='none';if(id=='game')document.getElementById('frame').src='about:blank'}
 function play(){hide('games');show('game');document.getElementById('frame').src='/games/tetris.html'}
+document.querySelectorAll('.modal .win').forEach(w=>{
+ const bar=w.querySelector('.bar');let dx,dy,drag=false;
+ bar.addEventListener('mousedown',e=>{if(e.target.tagName=='BUTTON')return;drag=true;const r=w.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;w.style.position='fixed';w.style.margin='0';w.style.left=r.left+'px';w.style.top=r.top+'px'});
+ document.addEventListener('mousemove',e=>{if(drag){w.style.left=(e.clientX-dx)+'px';w.style.top=(e.clientY-dy)+'px'}});
+ document.addEventListener('mouseup',()=>drag=false);
+});
 </script>
 EOF
