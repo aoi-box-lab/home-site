@@ -123,7 +123,7 @@ cat <<'EOF'
 <button style="display:block;width:100%;text-align:left;box-shadow:none" onclick="toggleStart();show('rank')">ランキング</button></div>
 <div id=taskbar><button id=startbtn onclick="toggleStart()"><b>スタート</b></button><span id=tasksp style="flex:1"></span><span id=clock style="align-self:center;padding:2px 8px;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080"></span></div>
 <script>
-let zTop=10;function tick(){const d=new Date();document.getElementById('clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}tick();setInterval(tick,10000);
+let zTop=10;function tick(){const d=new Date();document.getElementById('clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}tick();setInterval(tick,1000);
 function toggleStart(){const m=document.getElementById('startmenu');m.style.display=m.style.display=='block'?'none':'block'}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#startmenu,#startbtn'))document.getElementById('startmenu').style.display='none'});
 function syncTask(){document.querySelectorAll('.modal').forEach(m=>{let t=document.querySelector('#taskbar [data-win="'+m.id+'"]');
