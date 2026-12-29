@@ -1,0 +1,11 @@
+#!/bin/sh
+DATA=/etc/site-data; USERS="$DATA/users.txt"; SCORES="$DATA/scores.txt"; SESS="$DATA/sessions.txt"; COUNT="$DATA/count.txt"
+touch "$USERS" "$SCORES" "$SESS"
+case "$1" in
+  list) echo "counter: $(cat $COUNT 2>/dev/null)"; echo "users:"; cut -d: -f1 "$USERS"; echo "scores:"; cat "$SCORES";;
+  delete) grep -v "^$2:" "$USERS" > /tmp/u; mv /tmp/u "$USERS"; grep -v "^$2:" "$SCORES" > /tmp/s; mv /tmp/s "$SCORES"; echo "deleted $2";;
+  wipe) : > "$USERS"; : > "$SCORES"; : > "$SESS"; echo 0 > "$COUNT"; echo wiped;;
+  score) grep -v "^$2:" "$SCORES" > /tmp/s; echo "$2:$3" >> /tmp/s; mv /tmp/s "$SCORES"; echo "score $2=$3";;
+  counter) echo "$2" > "$COUNT"; echo "counter=$2";;
+  *) echo "usage: site-admin list|delete <num>|wipe|score <num> <score>|counter <num>";;
+esac
