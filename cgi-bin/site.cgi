@@ -23,8 +23,10 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
       VID=$NUM; MSG="ログインした"
     else MSG="番号かパスワードが違う"; fi
   elif [ "$ACT" = "search" ]; then
-    S=$(sed -n "s/^$Q://p" "$SCORES" | head -1)
-    if [ -n "$S" ]; then MSG="${Q}番の最高スコア: $S"; else MSG="${Q}番の記録なし"; fi
+    case "$Q" in ''|*[!0-9]*) MSG="" ;;
+    *) S=$(sed -n "s/^$Q://p" "$SCORES" | head -1)
+       if [ -n "$S" ]; then MSG="${Q}番の最高スコア: $S"; else MSG="${Q}番の記録なし"; fi ;;
+    esac
   fi
 fi
 CUR=$(cat "$COUNT"); case "$VID" in ''|*[!0-9]*) VID="";; *) [ "$VID" -gt "$CUR" ] && VID="";; esac
@@ -38,39 +40,41 @@ WHO=""; [ -n "$TOKEN" ] && WHO=$(sed -n "s/^$TOKEN://p" "$SESS" | head -1)
 [ "$MSG" = "ログインした" ] && WHO=$VID
 printf 'Content-Type: text/html; charset=utf-8\r\n\r\n'
 cat <<EOF
-<!doctype html><meta charset=utf-8><title>個人サイト</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>個人サイト</title>
 <style>
 *{box-sizing:border-box}
 body{background:#008080;font-family:"MS Sans Serif",Tahoma,sans-serif;text-align:center;margin:0;padding-bottom:34px;font-size:14px}
-.win{background:#c0c0c0;width:460px;max-width:94vw;margin:18px auto;padding:2px;
+.win{background:#c0c0c0;width:460px;max-width:94vw;margin:18px auto;padding:3px;
  box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #dfdfdf,inset -2px -2px #808080,inset 2px 2px #fff}
-.bar{touch-action:none;background:#000080;color:#fff;text-align:left;height:20px;padding:2px 2px 2px 4px;font-weight:bold;font-size:13px;
+.bar{touch-action:none;background:#000080;color:#fff;text-align:left;height:21px;padding:2px 2px 3px 4px;font-weight:bold;font-size:13px;
  display:flex;align-items:center;justify-content:space-between;user-select:none;cursor:default}
 .bar .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:16px}
 .bar .btns{display:flex;align-items:center;flex:none}
-.bar button.x{width:16px;height:14px;padding:0;margin:0;font-size:10px;line-height:1;color:#000;background:#c0c0c0;
+.bar button.x{width:16px;min-width:16px;height:14px;padding:0;margin:0;font-size:11px;font-weight:bold;line-height:1;color:#000;background:#c0c0c0;
  border:0;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;
  display:flex;align-items:center;justify-content:center;cursor:pointer}
-.bar button.x i{display:block;width:8px;height:7px;border:1px solid #000;border-top:2px solid #000}.bar button.x i.min{height:2px;border:0;background:#000;margin-top:5px}.bar button.x:active{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px #808080}
-.bar button.x.close{margin-left:2px}
-.count{font-size:42px;background:#000;color:#0f0;display:inline-block;padding:4px 18px;font-family:monospace}
-button{min-width:96px;height:26px}button,input{border:0;background:#c0c0c0;padding:4px 12px;font:inherit;color:#000;
+.bar button.x i{display:block;width:8px;height:7px;border:1px solid #000;border-top:2px solid #000}.bar button.x i.res{width:6px;height:5px;box-shadow:2px -2px 0 -1px #c0c0c0,2px -2px 0 0 #000}.bar button.x i.min{height:2px;border:0;background:#000;margin-top:5px}.bar button.x:active{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px #808080}
+.bar button.x.close{margin-left:2px;font-size:12px;font-weight:900}
+.count{align-self:center;font-size:32px;line-height:1.15;background:#000;color:#0f0;display:inline-block;padding:2px 8px 2px 10px;font-family:monospace;letter-spacing:2px}
+button{min-width:96px;height:26px;line-height:1}input{height:26px;vertical-align:top}button,input{border:0;background:#c0c0c0;padding:4px 12px;font:inherit;color:#000;
  box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
-button:active{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px #808080}
+button:focus-visible{outline:1px dotted #000;outline-offset:-4px}button:active{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px #808080}
 input{background:#fff;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a}
 .modal{display:none}
-.modal .win{position:fixed;left:50%;top:10vh;transform:translateX(-50%);width:520px;max-width:96vw;height:auto;
- min-width:280px;min-height:140px;margin:0;display:flex;flex-direction:column;overflow:hidden;text-align:center}
-#game .win{width:min(960px,96vw);height:82vh}
+.modal .win{position:fixed;left:50%;top:16vh;transform:translateX(-50%);width:min(340px,94vw);max-width:96vw;height:auto;
+ min-width:260px;min-height:0;margin:0;padding-bottom:14px;display:flex;flex-direction:column;overflow:hidden;text-align:center}
+#game .win{width:min(960px,96vw);height:82vh;padding-bottom:3px}
 .modal iframe{flex:1;width:100%;min-height:0;border:0;background:#fff}
-.griposition:absolute;right:1px;bottom:1px;width:14px;height:14px;cursor:nwse-resize;z-index:5;touch-action:none;background:repeating-linear-gradient(135deg,transparent 0 3px,#808080 3px 4px,#fff 4px 5px)}
-.win.inactive .bar{touch-action:none;background:#808080}
+.grip{position:absolute;right:1px;bottom:1px;width:14px;height:14px;cursor:nwse-resize;z-index:5;touch-action:none;background:repeating-linear-gradient(135deg,transparent 0 3px,#808080 3px 4px,#fff 4px 5px)}
+.win.inactive .bar{background:#808080;color:#c0c0c0}
+.win.maxed{box-shadow:none;padding:0}
+#taskbar button.on{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px #808080;background:#e4e4e4;font-weight:bold}
 #taskbar{position:fixed;left:0;right:0;bottom:0;height:30px;background:#c0c0c0;
  box-shadow:inset 0 1px #dfdfdf,inset 0 2px #fff;padding:3px;text-align:left;display:flex;gap:4px;z-index:9999}
-#taskbar button{padding:2px 10px;font-size:13px}
-pre{font-size:15px;margin:8px}p{margin:8px}
+#taskbar #startbtn,#taskbar #clock{flex:none}#taskbar button[data-win]{flex:0 1 160px;width:160px}#taskbar button{flex:0 1 auto;min-width:0;padding:1px 10px;font-size:13px;height:22px;min-width:0;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#startmenu button:hover{background:#000080;color:#fff}form{margin:10px 8px 4px}pre{font-family:monospace;font-size:15px;margin:8px 16px;text-align:left;background:#fff;padding:6px 10px;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a}p{margin:8px}
 </style>
-<div class=win><div class=bar><span class=title>個人サイト - 550円ルーター</span></div>
+<div class=modal id=main style="display:block"><div class=win style="width:min(460px,94vw)"><div class=bar><span class=title>個人サイト - 550円ルーター</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" disabled style="color:#808080;text-shadow:1px 1px #fff">×</button></span></div>
 <p>訪問者カウンタ</p><div class=count>$N</div>
 <p>あなたは ${VID} 番目の訪問者です</p>
 EOF
@@ -78,8 +82,8 @@ EOF
 [ -n "$MSG" ] && echo "<p>$MSG</p>"
 cat <<EOF
 <p><button onclick="show('auth')">新規登録/ログイン</button></p>
-<p><button onclick="show('games')">ゲーム</button> <button onclick="show('rank')">ランキング</button></p>
-</div>
+<p><button onclick="show('games')" style="margin-right:6px">ゲーム</button><button onclick="show('rank')">ランキング</button></p>
+</div></div>
 
 <div class=modal id=auth><div class=win><div class=bar><span class=title>新規登録/ログイン</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('auth')">×</button></span></div>
 <p><button onclick="hide('auth');show('reg')">新規登録</button> <button onclick="hide('auth');show('login')">ログイン</button></p></div></div>
@@ -87,13 +91,13 @@ cat <<EOF
 <div class=modal id=reg><div class=win><div class=bar><span class=title>新規登録</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('reg')">×</button></span></div>
 <p>あなたは ${VID} 番目の訪問者です</p>
 <form method=post><input type=hidden name=action value=register>
-<p><input name=pass type=password placeholder="パスワード"></p>
+<p><input name=pass type=password placeholder="パスワード" style="width:180px"></p>
 <button>決定</button></form></div></div>
 
 <div class=modal id=login><div class=win><div class=bar><span class=title>ログイン</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('login')">×</button></span></div>
 <form method=post><input type=hidden name=action value=login>
-<p>あなたは何人目の訪問者？ <input name=num size=6></p>
-<p><input name=pass type=password placeholder="パスワード"></p>
+<p>あなたは何人目の訪問者？ <input name=num size=6 style="width:70px"></p>
+<p><input name=pass type=password placeholder="パスワード" style="width:180px"></p>
 <button>ログイン</button></form></div></div>
 
 <div class=modal id=games><div class=win><div class=bar><span class=title>ゲーム</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('games')">×</button></span></div>
@@ -104,29 +108,41 @@ cat <<EOF
 
 <div class=modal id=rank><div class=win><div class=bar><span class=title>ランキング</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('rank')">×</button></span></div>
 <form method=post><input type=hidden name=action value=search>
-<input name=q size=6 placeholder="番号" required pattern="[0-9]+"> <button>ユーザー検索</button></form>
+<input name=q size=6 placeholder="番号" required pattern="[0-9]+" style="width:80px"> <button>ユーザー検索</button></form>
 <pre>
 EOF
-sort -t: -k2 -nr "$SCORES" | head -20 | sed 's/^\([0-9]*\):/\1番  /'
+RANK=$(sort -t: -k2 -nr "$SCORES" | head -20 | sed 's/^\([0-9]*\):/\1番  /')
+if [ -n "$RANK" ]; then printf '%s\n' "$RANK"; else echo 'まだ記録なし'; fi
 cat <<'EOF'
 </pre></div></div>
+<div id=startmenu style="display:none;position:fixed;left:2px;bottom:30px;width:230px;background:linear-gradient(90deg,#000080 0 24px,#c0c0c0 24px);padding:3px 3px 3px 27px;z-index:10000;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #dfdfdf,inset -2px -2px #808080,inset 2px 2px #fff">
+<span style="position:absolute;left:4px;top:6px;writing-mode:vertical-rl;color:#fff;font-weight:bold;font-size:15px;letter-spacing:1px">個人サイト</span><button style="display:block;width:100%;text-align:left;box-shadow:none" onclick="toggleStart();show('main')">個人サイト</button>
+<button style="display:block;width:100%;text-align:left;box-shadow:none" onclick="toggleStart();show('auth')">新規登録/ログイン</button>
+<button style="display:block;width:100%;text-align:left;box-shadow:none" onclick="toggleStart();show('games')">ゲーム</button>
+<button style="display:block;width:100%;text-align:left;box-shadow:none" onclick="toggleStart();show('rank')">ランキング</button></div>
+<div id=taskbar><button id=startbtn onclick="toggleStart()"><b>スタート</b></button><span id=tasksp style="flex:1"></span><span id=clock style="align-self:center;padding:2px 8px;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080"></span></div>
 <script>
-let zTop=10;
-function front(w){document.querySelectorAll('.modal .win').forEach(x=>x.classList.add('inactive'));w.classList.remove('inactive');w.style.zIndex=++zTop}
-function show(id){const m=document.getElementById(id),w=m.querySelector('.win');if(m.style.display!='block'&&!w.dataset.placed){const n=document.querySelectorAll('.modal[style*="block"]').length;w.style.top='calc(10vh + '+(n*24)+'px)';w.dataset.placed=1}m.style.display='block';front(w)}
+let zTop=10;function tick(){const d=new Date();document.getElementById('clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}tick();setInterval(tick,10000);
+function toggleStart(){const m=document.getElementById('startmenu');m.style.display=m.style.display=='block'?'none':'block'}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#startmenu,#startbtn'))document.getElementById('startmenu').style.display='none'});
+function syncTask(){document.querySelectorAll('.modal').forEach(m=>{let t=document.querySelector('#taskbar [data-win="'+m.id+'"]');
+ if(m.style.display=='block'||t){if(!t){t=document.createElement('button');t.dataset.win=m.id;t.textContent=m.querySelector('.bar .title').textContent;
+  t.onclick=()=>{if(m.style.display=='block'&&!m.querySelector('.win').classList.contains('inactive'))minWin(m.querySelector('.bar button'));
+   else{m.style.display='block';front(m.querySelector('.win'))}};
+  document.getElementById('taskbar').insertBefore(t,document.getElementById('tasksp'))}
+  t.classList.toggle('on',m.style.display=='block'&&!m.querySelector('.win').classList.contains('inactive'))}})}
+function front(w){document.querySelectorAll('.modal .win').forEach(x=>x.classList.add('inactive'));w.classList.remove('inactive');w.style.zIndex=++zTop;syncTask()}
+function show(id){const m=document.getElementById(id),w=m.querySelector('.win');m.style.display='block';const n=document.querySelectorAll('.modal[style*="block"]').length;if(!w.dataset.placed){const room=Math.max(0,(innerWidth-w.offsetWidth)/2-12);const off=Math.max(-room,Math.min(n*28,room));const top=Math.max(4,Math.min(innerHeight*0.16+n*28,innerHeight-34-w.offsetHeight));w.style.top=top+'px';w.style.left='calc(50% + '+off+'px)';w.dataset.placed=1}front(w)}
+function frontNext(){let best=null,bz=-1;document.querySelectorAll('.modal').forEach(m=>{if(m.style.display=='block'){const w=m.querySelector('.win'),z=+w.style.zIndex||0;if(z>bz){bz=z;best=w}}});if(best)front(best)}
 function hide(id){document.getElementById(id).style.display='none';if(id=='game')document.getElementById('frame').src='about:blank';
- const t=document.querySelector('#taskbar [data-win="'+id+'"]');if(t)t.remove()}
+ const t=document.querySelector('#taskbar [data-win="'+id+'"]');if(t)t.remove();frontNext();syncTask()}
 function rect(w){const r=w.getBoundingClientRect();w.style.transform='none';w.style.margin='0';w.style.left=r.left+'px';w.style.top=r.top+'px';w.style.width=r.width+'px';w.style.height=r.height+'px';return r}
 function maxWin(b){const w=b.closest('.win');
- if(w.dataset.max){const o=JSON.parse(w.dataset.old);w.style.left=o.l+'px';w.style.top=o.t+'px';w.style.width=o.w+'px';w.style.height=o.h+'px';delete w.dataset.max;w.style.maxWidth='96vw';b.innerHTML='<i></i>'}
- else{const r=rect(w);w.dataset.old=JSON.stringify({l:r.left,t:r.top,w:r.width,h:r.height});w.dataset.max=1;
-  w.style.left='0';w.style.top='0';w.style.width='100vw';w.style.height='calc(100vh - 30px)';w.style.maxWidth='none';b.innerHTML='<i></i>'}
+ if(w.dataset.max){const o=JSON.parse(w.dataset.old);w.style.left=o.l+'px';w.style.top=o.t+'px';w.style.width=o.w+'px';w.style.height=o.h+'px';delete w.dataset.max;w.classList.remove('maxed');w.style.maxWidth='96vw';b.innerHTML='<i></i>';const g=w.querySelector('.grip');if(g)g.style.display=''}
+ else{const r=rect(w);w.dataset.old=JSON.stringify({l:r.left,t:r.top,w:r.width,h:r.height});w.dataset.max=1;w.classList.add('maxed');
+  w.style.left='0';w.style.top='0';w.style.width='100vw';w.style.height='calc(100vh - 30px)';w.style.maxWidth='none';b.innerHTML='<i class=res></i>';const g=w.querySelector('.grip');if(g)g.style.display='none'}
  front(w)}
-function minWin(b){const m=b.closest('.modal'),id=m.id;m.style.display='none';
- if(document.querySelector('#taskbar [data-win="'+id+'"]'))return;
- const t=document.createElement('button');t.dataset.win=id;t.textContent=m.querySelector('.bar .title').textContent;
- t.onclick=()=>{m.style.display='block';front(m.querySelector('.win'));t.remove()};
- document.getElementById('taskbar').appendChild(t)}
+function minWin(b){const m=b.closest('.modal');m.style.display='none';frontNext();syncTask()}
 function play(){hide('games');show('game');document.getElementById('frame').src='/games/tetris.html'}
 document.querySelectorAll('.modal .win').forEach(w=>{
  const g=document.createElement('div');g.className='grip';w.appendChild(g);
@@ -134,14 +150,15 @@ document.querySelectorAll('.modal .win').forEach(w=>{
  function drag(e,mode){if(e.target.closest('button'))return;if(w.dataset.max)return;
   const r=rect(w),sx=e.clientX,sy=e.clientY;front(w);
   const fr=w.querySelector('iframe');if(fr)fr.style.pointerEvents='none';
-  function mv(ev){if(mode=='move'){w.style.left=Math.min(Math.max(ev.clientX-(sx-r.left),-r.width+80),innerWidth-60)+'px';
-    w.style.top=Math.min(Math.max(ev.clientY-(sy-r.top),0),innerHeight-60)+'px'}
-   else{w.style.width=Math.max(280,r.width+ev.clientX-sx)+'px';w.style.height=Math.max(140,r.height+ev.clientY-sy)+'px'}}
+  function mv(ev){if(mode=='move'){w.style.left=Math.min(Math.max(ev.clientX-(sx-r.left),140-r.width),innerWidth-60)+'px';
+    w.style.top=Math.min(Math.max(ev.clientY-(sy-r.top),0),innerHeight-90)+'px'}
+   else{w.style.width=Math.min(innerWidth-4,Math.max(280,r.width+ev.clientX-sx))+'px';w.style.height=Math.min(innerHeight-34-r.top,Math.max(140,r.height+ev.clientY-sy))+'px'}}
   function up(){document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);if(fr)fr.style.pointerEvents=''}
   document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);e.preventDefault()}
  w.querySelector('.bar').addEventListener('pointerdown',e=>drag(e,'move'));
  w.querySelector('.bar').addEventListener('dblclick',e=>{if(!e.target.closest('button'))maxWin(w.querySelectorAll('.bar button')[1])});
  g.addEventListener('pointerdown',e=>drag(e,'size'));
 });
-</script><div id=taskbar><button><b>スタート</b></button></div>
+syncTask();
+</script>
 EOF
