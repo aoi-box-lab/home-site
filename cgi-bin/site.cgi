@@ -45,8 +45,8 @@ body{background:#008080;font-family:sans-serif;text-align:center}
 .bar{background:#000080;color:#fff;text-align:left;padding:4px 8px;font-weight:bold;display:flex;justify-content:space-between}
 .count{font-size:42px;background:#000;color:#0f0;display:inline-block;padding:4px 18px;font-family:monospace}
 button,input{border:2px outset #fff;background:#c0c0c0;padding:5px 12px;font:inherit}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35)}
-.modal .win{margin-top:12vh;position:relative;resize:both;overflow:auto;min-width:280px;min-height:160px}
+.modal{display:none}
+.modal .win{position:fixed;left:50%;top:12vh;transform:translateX(-50%);width:520px;height:auto;min-width:280px;min-height:160px;overflow:hidden}.grip{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,#888 50%)}
 .modal iframe{width:100%;height:calc(100% - 30px);border:0;background:#fff}
 .x{padding:0 7px}
 pre{font-size:17px}
@@ -98,8 +98,13 @@ function maxWin(b){const w=b.closest('.win');if(w.dataset.max){w.style.cssText=w
 function minWin(b){const m=b.closest('.modal');m.style.display='none';const t=document.createElement('button');t.textContent=m.querySelector('.bar span').textContent;t.onclick=()=>{m.style.display='block';t.remove()};document.getElementById('taskbar').appendChild(t)}
 function play(){hide('games');show('game');document.getElementById('frame').src='/games/tetris.html'}
 document.querySelectorAll('.modal .win').forEach(w=>{
+ const g=document.createElement('div');g.className='grip';w.appendChild(g);
+ let rz=false,sx,sy,sw,sh;
+ g.addEventListener('mousedown',e=>{rz=true;sx=e.clientX;sy=e.clientY;const r=w.getBoundingClientRect();sw=r.width;sh=r.height;w.style.transform='none';w.style.left=r.left+'px';w.style.top=r.top+'px';e.preventDefault()});
+ document.addEventListener('mousemove',e=>{if(rz){w.style.width=Math.max(280,sw+e.clientX-sx)+'px';w.style.height=Math.max(160,sh+e.clientY-sy)+'px'}});
+ document.addEventListener('mouseup',()=>rz=false);
  const bar=w.querySelector('.bar');let dx,dy,drag=false;
- bar.addEventListener('mousedown',e=>{if(e.target.tagName=='BUTTON')return;drag=true;const r=w.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;w.style.position='fixed';w.style.margin='0';w.style.left=r.left+'px';w.style.top=r.top+'px'});
+ bar.addEventListener('mousedown',e=>{if(e.target.tagName=='BUTTON')return;drag=true;const r=w.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;w.style.transform='none';w.style.margin='0';w.style.left=r.left+'px';w.style.top=r.top+'px'});
  document.addEventListener('mousemove',e=>{if(drag){w.style.left=(e.clientX-dx)+'px';w.style.top=(e.clientY-dy)+'px'}});
  document.addEventListener('mouseup',()=>drag=false);
 });
