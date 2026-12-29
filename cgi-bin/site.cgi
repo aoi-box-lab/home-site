@@ -62,28 +62,28 @@ cat <<EOF
 <p><button onclick="show('games')">ゲーム</button> <button onclick="show('rank')">ランキング</button></p>
 </div>
 
-<div class=modal id=auth><div class=win><div class=bar><span>新規登録/ログイン</span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('auth')">×</button></div>
+<div class=modal id=auth><div class=win><div class=bar><span>新規登録/ログイン</span><span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('auth')">×</button></span></div>
 <p><button onclick="hide('auth');show('reg')">新規登録</button> <button onclick="hide('auth');show('login')">ログイン</button></p></div></div>
 
-<div class=modal id=reg><div class=win><div class=bar><span>新規登録</span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('reg')">×</button></div>
+<div class=modal id=reg><div class=win><div class=bar><span>新規登録</span><span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('reg')">×</button></span></div>
 <p>あなたは ${VID} 番目の訪問者です</p>
 <form method=post><input type=hidden name=action value=register>
 <p><input name=pass type=password placeholder="パスワード"></p>
 <button>決定</button></form></div></div>
 
-<div class=modal id=login><div class=win><div class=bar><span>ログイン</span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('login')">×</button></div>
+<div class=modal id=login><div class=win><div class=bar><span>ログイン</span><span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('login')">×</button></span></div>
 <form method=post><input type=hidden name=action value=login>
 <p>あなたは何人目の訪問者？ <input name=num size=6></p>
 <p><input name=pass type=password placeholder="パスワード"></p>
 <button>ログイン</button></form></div></div>
 
-<div class=modal id=games><div class=win><div class=bar><span>ゲーム</span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('games')">×</button></div>
+<div class=modal id=games><div class=win><div class=bar><span>ゲーム</span><span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('games')">×</button></span></div>
 <p><button onclick="play()">Z軸テトリス</button></p></div></div>
 
-<div class=modal id=game><div class=win style="width:96vw"><div class=bar><span>Z軸テトリス</span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('game')">×</button></div>
+<div class=modal id=game><div class=win style="width:96vw"><div class=bar><span>Z軸テトリス</span><span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('game')">×</button></span></div>
 <iframe id=frame></iframe></div></div>
 
-<div class=modal id=rank><div class=win><div class=bar><span>ランキング</span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('rank')">×</button></div>
+<div class=modal id=rank><div class=win><div class=bar><span>ランキング</span><span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('rank')">×</button></span></div>
 <form method=post><input type=hidden name=action value=search>
 <input name=q size=6 placeholder="番号" required pattern="[0-9]+"> <button>ユーザー検索</button></form>
 <pre>
