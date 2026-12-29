@@ -27,6 +27,7 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
     if [ -n "$S" ]; then MSG="${Q}番の最高スコア: $S"; else MSG="${Q}番の記録なし"; fi
   fi
 fi
+CUR=$(cat "$COUNT"); case "$VID" in ''|*[!0-9]*) VID="";; *) [ "$VID" -gt "$CUR" ] && VID="";; esac
 if [ -z "$VID" ]; then
   N=$(cat "$COUNT"); N=$((N+1)); echo "$N" > "$COUNT"; VID=$N
   printf 'Set-Cookie: vid=%s; Path=/; Max-Age=31536000\r\n' "$VID"
@@ -46,7 +47,7 @@ body{background:#008080;font-family:sans-serif;text-align:center}
 button,input{border:2px outset #fff;background:#c0c0c0;padding:5px 12px;font:inherit}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35)}
 .modal .win{margin-top:12vh;position:relative;resize:both;overflow:auto;min-width:280px;min-height:160px}
-.modal iframe{width:92vw;height:78vh;border:0;background:#fff}
+.modal iframe{width:100%;height:calc(100% - 30px);border:0;background:#fff}
 .x{padding:0 7px}
 pre{font-size:17px}
 </style>
@@ -61,28 +62,28 @@ cat <<EOF
 <p><button onclick="show('games')">ゲーム</button> <button onclick="show('rank')">ランキング</button></p>
 </div>
 
-<div class=modal id=auth><div class=win><div class=bar><span>新規登録/ログイン</span><button class=x onclick="hide('auth')">×</button></div>
+<div class=modal id=auth><div class=win><div class=bar><span>新規登録/ログイン</span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('auth')">×</button></div>
 <p><button onclick="hide('auth');show('reg')">新規登録</button> <button onclick="hide('auth');show('login')">ログイン</button></p></div></div>
 
-<div class=modal id=reg><div class=win><div class=bar><span>新規登録</span><button class=x onclick="hide('reg')">×</button></div>
+<div class=modal id=reg><div class=win><div class=bar><span>新規登録</span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('reg')">×</button></div>
 <p>あなたは ${VID} 番目の訪問者です</p>
 <form method=post><input type=hidden name=action value=register>
 <p><input name=pass type=password placeholder="パスワード"></p>
 <button>決定</button></form></div></div>
 
-<div class=modal id=login><div class=win><div class=bar><span>ログイン</span><button class=x onclick="hide('login')">×</button></div>
+<div class=modal id=login><div class=win><div class=bar><span>ログイン</span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('login')">×</button></div>
 <form method=post><input type=hidden name=action value=login>
 <p>あなたは何人目の訪問者？ <input name=num size=6></p>
 <p><input name=pass type=password placeholder="パスワード"></p>
 <button>ログイン</button></form></div></div>
 
-<div class=modal id=games><div class=win><div class=bar><span>ゲーム</span><button class=x onclick="hide('games')">×</button></div>
+<div class=modal id=games><div class=win><div class=bar><span>ゲーム</span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('games')">×</button></div>
 <p><button onclick="play()">Z軸テトリス</button></p></div></div>
 
-<div class=modal id=game><div class=win style="width:96vw"><div class=bar><span>Z軸テトリス</span><button class=x onclick="hide('game')">×</button></div>
+<div class=modal id=game><div class=win style="width:96vw"><div class=bar><span>Z軸テトリス</span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('game')">×</button></div>
 <iframe id=frame></iframe></div></div>
 
-<div class=modal id=rank><div class=win><div class=bar><span>ランキング</span><button class=x onclick="hide('rank')">×</button></div>
+<div class=modal id=rank><div class=win><div class=bar><span>ランキング</span><button class=x onclick="minWin(this)">_</button><button class=x onclick="maxWin(this)">□</button><button class=x onclick="hide('rank')">×</button></div>
 <form method=post><input type=hidden name=action value=search>
 <input name=q size=6 placeholder="番号" required pattern="[0-9]+"> <button>ユーザー検索</button></form>
 <pre>
@@ -93,6 +94,8 @@ cat <<'EOF'
 <script>
 function show(id){document.getElementById(id).style.display='block'}
 function hide(id){document.getElementById(id).style.display='none';if(id=='game')document.getElementById('frame').src='about:blank'}
+function maxWin(b){const w=b.closest('.win');if(w.dataset.max){w.style.cssText=w.dataset.old;delete w.dataset.max}else{w.dataset.old=w.style.cssText;w.dataset.max=1;w.style.position='fixed';w.style.left='0';w.style.top='0';w.style.width='100vw';w.style.height='100vh';w.style.margin='0';w.style.maxWidth='none'}}
+function minWin(b){const m=b.closest('.modal');m.style.display='none';const t=document.createElement('button');t.textContent=m.querySelector('.bar span').textContent;t.onclick=()=>{m.style.display='block';t.remove()};document.getElementById('taskbar').appendChild(t)}
 function play(){hide('games');show('game');document.getElementById('frame').src='/games/tetris.html'}
 document.querySelectorAll('.modal .win').forEach(w=>{
  const bar=w.querySelector('.bar');let dx,dy,drag=false;
@@ -100,5 +103,5 @@ document.querySelectorAll('.modal .win').forEach(w=>{
  document.addEventListener('mousemove',e=>{if(drag){w.style.left=(e.clientX-dx)+'px';w.style.top=(e.clientY-dy)+'px'}});
  document.addEventListener('mouseup',()=>drag=false);
 });
-</script>
+</script><div id=taskbar style="position:fixed;left:0;right:0;bottom:0;background:#c0c0c0;border-top:2px outset #fff;padding:4px;text-align:left"></div>
 EOF
