@@ -74,6 +74,19 @@ input{background:#fff;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080,inse
  box-shadow:inset 0 1px #dfdfdf,inset 0 2px #fff;padding:3px;text-align:left;display:flex;gap:4px;z-index:9999}
 #taskbar #startbtn,#taskbar #clock{flex:none}#taskbar button[data-win]{flex:0 1 160px;width:160px}#taskbar button{flex:0 1 auto;min-width:0;padding:1px 10px;font-size:13px;height:22px;min-width:0;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 #startmenu button:hover{background:#000080;color:#fff}form{margin:10px 8px 4px}pre{font-family:monospace;font-size:15px;margin:8px 16px;text-align:left;background:#fff;padding:6px 10px;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a}p{margin:8px}
+
+.modebtn.on{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px #808080;background:#e4e4e4;font-weight:bold}
+body.mobile{font-size:16px}
+body.mobile .modal .win{left:2vw!important;top:6px!important;width:96vw!important;max-width:96vw!important;min-width:0!important;transform:none!important;max-height:calc(100dvh - 42px);overflow:auto}
+body.mobile #game .win{height:calc(100dvh - 42px)!important}
+body.mobile button{min-width:124px;height:42px}
+body.mobile input{height:42px;font-size:16px}
+body.mobile .bar{height:30px;font-size:15px}
+body.mobile .bar button.x{width:30px;min-width:30px;height:24px}
+body.mobile .grip{display:none}
+body.mobile #taskbar button[data-win]{display:none}
+body.mobile #startmenu{width:min(280px,94vw)}
+body.mobile #startmenu button{height:42px}
 </style>
 <div class=modal id=main style="display:block"><div class=win style="width:min(460px,94vw)"><div class=bar><span class=title>青い箱の研究室の550円サーバー</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" disabled style="color:#808080;text-shadow:1px 1px #fff">×</button></span></div>
 <p>訪問者カウンタ</p><div class=count>$N</div>
@@ -84,6 +97,7 @@ EOF
 cat <<EOF
 <p><button onclick="show('auth')">新規登録/ログイン</button></p>
 <p><button onclick="show('games')" style="margin-right:6px">ゲーム</button><button onclick="show('rank')">ランキング</button></p>
+<p>表示 <button class=modebtn id=mode-mobile onclick="setMode('mobile')">モバイル</button> <button class=modebtn id=mode-pc onclick="setMode('pc')">パソコン</button></p>
 </div></div>
 
 <div class=modal id=auth><div class=win><div class=bar><span class=title>新規登録/ログイン</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('auth')">×</button></span></div>
@@ -123,6 +137,13 @@ cat <<'EOF'
 <button style="display:block;width:100%;text-align:left;box-shadow:none" onclick="toggleStart();show('rank')">ランキング</button></div>
 <div id=taskbar><button id=startbtn onclick="toggleStart()"><b>スタート</b></button><span id=tasksp style="flex:1"></span><span id=clock style="align-self:center;padding:2px 8px;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080"></span></div>
 <script>
+
+function setMode(m){document.body.classList.toggle('mobile',m=='mobile');
+ document.getElementById('mode-mobile').classList.toggle('on',m=='mobile');
+ document.getElementById('mode-pc').classList.toggle('on',m!='mobile');
+ try{localStorage.setItem('viewmode',m)}catch(e){}}
+let savedMode='';try{savedMode=localStorage.getItem('viewmode')||''}catch(e){}
+setMode(savedMode||((innerWidth<=700||(matchMedia('(pointer:coarse)').matches&&innerWidth<900))?'mobile':'pc'));
 let zTop=10;function tick(){const d=new Date();document.getElementById('clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}tick();setInterval(tick,1000);
 function toggleStart(){const m=document.getElementById('startmenu');m.style.display=m.style.display=='block'?'none':'block'}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#startmenu,#startbtn'))document.getElementById('startmenu').style.display='none'});
@@ -148,7 +169,7 @@ function play(){hide('games');show('game');document.getElementById('frame').src=
 document.querySelectorAll('.modal .win').forEach(w=>{
  const g=document.createElement('div');g.className='grip';w.appendChild(g);
  w.addEventListener('pointerdown',()=>front(w));
- function drag(e,mode){if(e.target.closest('button'))return;if(w.dataset.max)return;
+ function drag(e,mode){if(document.body.classList.contains('mobile'))return;if(e.target.closest('button'))return;if(w.dataset.max)return;
   const r=rect(w),sx=e.clientX,sy=e.clientY;front(w);
   const fr=w.querySelector('iframe');if(fr)fr.style.pointerEvents='none';
   function mv(ev){if(mode=='move'){w.style.left=Math.min(Math.max(ev.clientX-(sx-r.left),140-r.width),innerWidth-60)+'px';
