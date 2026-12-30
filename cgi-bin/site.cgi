@@ -116,7 +116,7 @@ cat <<EOF
 
 <div class=modal id=games><div class=win><div class=bar><span class=title>ゲーム</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('games')">×</button></span></div>
 <p><button onclick="play()">Z軸テトリス</button></p>
-<p>表示 <button class=modebtn id=mode-mobile onclick="setMode('mobile')">モバイル</button> <button class=modebtn id=mode-pc onclick="setMode('pc')">パソコン</button></p></div></div>
+</div></div>
 
 <div class=modal id=game><div class=win><div class=bar><span class=title>Z軸テトリス</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('game')">×</button></span></div>
 <iframe id=frame></iframe></div></div>
