@@ -66,14 +66,14 @@
     #scorePanel { top:6px; left:6px; font-size:10px; }
     #pauseBtn { top:6px; right:6px; }
     body { align-items:flex-start; }
-    canvas#c { margin-top:44px; }
+    canvas#c { margin-top:0; }
     #hudLeft { bottom:180px; left:6px; }
     .miniBox canvas { width:42px; height:42px; }
     #touchControls {
       display:grid; position:fixed; left:0; right:0; bottom:0; z-index:50;
       grid-template-columns:1fr 1fr; gap:6px;
       padding:6px 8px calc(8px + env(safe-area-inset-bottom));
-      background:rgba(255,255,255,0.88); border-top:1px solid #9e9e9e;
+      background:transparent;
       touch-action:none; user-select:none; -webkit-user-select:none;
       -webkit-tap-highlight-color:transparent;
     }
@@ -81,7 +81,7 @@
     .tcGroup .tcLabel { grid-column:1 / -1; text-align:center; font-size:10px; color:#616161; }
     #touchControls button {
       min-height:42px; padding:4px 2px; font-size:15px; line-height:1.1;
-      background:rgba(255,255,255,0.95); touch-action:none;
+      background:rgba(255,255,255,0.35); backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px); touch-action:none;
     }
     #touchControls button:active { background:#d32f2f; color:#ffffff; border-color:#b71c1c; }
     #touchControls button.small { font-size:11px; }
@@ -704,20 +704,26 @@ function goTitle() {
 }
 
 /* ================= Rasterizer Buffers ================= */
-const W = 560, H = 420, NPIX = W * H;
+let W = 560, H = 420, NPIX = W * H;
 const canvas = document.getElementById('c');
-canvas.width = W; canvas.height = H;
 const ctx = canvas.getContext('2d');
-const imgData = ctx.createImageData(W, H);
-const data32  = new Uint32Array(imgData.data.buffer);
-const zbuf    = new Float32Array(NPIX);
-const tagBuf  = new Uint8Array(NPIX);
-const glowVis  = new Float32Array(NPIX);
-const edgeVis  = new Float32Array(NPIX);
-const glowXray = new Float32Array(NPIX);
-const edgeXray = new Float32Array(NPIX);
-const ghostVis = new Float32Array(NPIX);
-const ghostEdge= new Float32Array(NPIX);
+let imgData, data32, zbuf, tagBuf, glowVis, edgeVis, glowXray, edgeXray, ghostVis, ghostEdge;
+function resizeRenderer(w, h) {
+  if (w === W && h === H && imgData) return;
+  W = w; H = h; NPIX = W * H;
+  canvas.width = W; canvas.height = H;
+  imgData = ctx.createImageData(W, H);
+  data32  = new Uint32Array(imgData.data.buffer);
+  zbuf    = new Float32Array(NPIX);
+  tagBuf  = new Uint8Array(NPIX);
+  glowVis  = new Float32Array(NPIX);
+  edgeVis  = new Float32Array(NPIX);
+  glowXray = new Float32Array(NPIX);
+  edgeXray = new Float32Array(NPIX);
+  ghostVis = new Float32Array(NPIX);
+  ghostEdge= new Float32Array(NPIX);
+}
+resizeRenderer(W, H);
 const bgColor  = (255 << 24) | (255 << 16) | (255 << 8) | 255;
 
 const NEAR = 0.05;
@@ -1553,16 +1559,27 @@ window.addEventListener('keydown', e => {
   if (code==='ControlLeft' || code==='ControlRight' || code==='KeyC') { stepDown(); return; }
 });
 
+let mobileCamInit = false;
 function fitCanvas() {
   const tc = document.getElementById('touchControls');
-  const reserve = (getComputedStyle(tc).display !== 'none') ? tc.offsetHeight : 0;
-  const availH = window.innerHeight - reserve;
-  const aspect = W/H, winAspect = window.innerWidth/availH;
+  const mobile = getComputedStyle(tc).display !== 'none';
+  if (mobile) {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const iw = 360;
+    const ih = Math.max(320, Math.min(900, Math.round(iw * vh / vw)));
+    resizeRenderer(iw, ih);
+    if (!mobileCamInit) { mobileCamInit = true; if (vh > vw) camDist = 6.4; }
+    canvas.style.width = vw+'px'; canvas.style.height = vh+'px';
+    canvas.style.marginBottom = '0px';
+    return;
+  }
+  resizeRenderer(560, 420);
+  const aspect = W/H, winAspect = window.innerWidth/window.innerHeight;
   let cw, ch;
-  if (winAspect > aspect) { ch=availH; cw=ch*aspect; }
+  if (winAspect > aspect) { ch=window.innerHeight; cw=ch*aspect; }
   else                    { cw=window.innerWidth;  ch=cw/aspect; }
   canvas.style.width = cw+'px'; canvas.style.height = ch+'px';
-  canvas.style.marginBottom = reserve + 'px';
+  canvas.style.marginBottom = '0px';
 }
 window.addEventListener('resize', fitCanvas);
 fitCanvas();
