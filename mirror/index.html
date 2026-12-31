@@ -45,7 +45,19 @@ body.mobile .grip{display:none}
 body.mobile #taskbar button[data-win]{display:none}
 body.mobile #startmenu{width:min(280px,94vw)}
 body.mobile #startmenu button{height:42px}
+#icons{position:fixed;left:8px;top:8px;display:flex;flex-direction:column;gap:14px;z-index:1}
+.icon{width:76px;background:none;box-shadow:none;color:#fff;text-shadow:1px 1px #000;padding:2px;font-size:12px;line-height:1.2;min-width:0;height:auto}
+.icon:active{box-shadow:none}.icon:focus-visible{outline:1px dotted #fff;outline-offset:-2px}
+.ico{display:block;width:32px;height:32px;margin:0 auto 3px;background:#c3c3c3;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;position:relative}
+.ico:before{content:'';position:absolute;left:5px;right:5px;top:5px;height:6px;background:#000080}
+.ico:after{content:'';position:absolute;left:8px;right:8px;top:16px;height:8px;background:#fff;box-shadow:inset 1px 1px #808080}
 </style>
+<div id=icons>
+<button class=icon onclick="show('main')"><span class=ico></span>550円サーバー</button>
+<button class=icon onclick="show('games')"><span class=ico></span>ゲーム</button>
+<button class=icon onclick="show('rank')"><span class=ico></span>ランキング</button>
+<button class=icon onclick="show('auth')"><span class=ico></span>新規登録/ログイン</button>
+</div>
 <div class=modal id=main style="display:block"><div class=win style="width:min(460px,94vw)"><div class=bar><span class=title>青い箱の研究室の550円サーバー</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('main')"><i class=cls></i></button></span></div>
 <p>訪問者カウンタ</p><div class=count>1</div>
 <p>あなたは 1 番目の訪問者です</p>
@@ -90,8 +102,7 @@ body.mobile #startmenu button{height:42px}
 <script>
 
 function setMode(m){document.body.classList.toggle('mobile',m=='mobile');
- document.getElementById('mode-mobile').classList.toggle('on',m=='mobile');
- document.getElementById('mode-pc').classList.toggle('on',m!='mobile');
+ 
  try{localStorage.setItem('viewmode',m)}catch(e){}}
 let savedMode='';try{savedMode=localStorage.getItem('viewmode')||''}catch(e){}
 setMode(savedMode||((innerWidth<=700||(matchMedia('(pointer:coarse)').matches&&innerWidth<900))?'mobile':'pc'));
