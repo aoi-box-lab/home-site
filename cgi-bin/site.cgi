@@ -175,7 +175,7 @@ function maxWin(b){const w=b.closest('.win');
   w.style.left='0';w.style.top='0';w.style.width='100vw';w.style.height='calc(100vh - 30px)';w.style.maxWidth='none';b.innerHTML='<i class=res></i>';const g=w.querySelector('.grip');if(g)g.style.display='none'}
  front(w)}
 function minWin(b){const m=b.closest('.modal');m.style.display='none';frontNext();syncTask()}
-function play(){hide('games');show('game');if(location.hostname.endsWith('github.io')){document.getElementById('frame').style.display='none';document.getElementById('gameLink').style.display='block'}else{document.getElementById('gameLink').style.display='none';var f=document.getElementById('frame');f.style.display='';f.src='../games/tetris.html'}}
+function play(){hide('games');show('game');if(location.hostname.endsWith('github.io')){document.getElementById('frame').style.display='none';document.getElementById('gameLink').style.display='block'}else{document.getElementById('gameLink').style.display='none';var f=document.getElementById('frame');f.style.display='';f.src='../games/tetris.html?v=20270101'}}
 document.querySelectorAll('.modal .win').forEach(w=>{
  const g=document.createElement('div');g.className='grip';w.appendChild(g);
  w.addEventListener('pointerdown',()=>front(w));
