@@ -34,7 +34,7 @@
   #banner h2 { margin:0 0 6px; font-size:18px; letter-spacing:1px; color:#d32f2f; }
   #bannerBody { white-space:pre; color:#616161; margin-bottom:12px; }
   #bannerBtns { display:flex; flex-direction:column; gap:6px; }
-  .overlay { position:fixed; inset:0; background:#ffffff; display:flex; flex-direction:column;
+  .overlay { position:fixed; inset:0; overflow-y:auto; padding:16px 0; box-sizing:border-box; background:#ffffff; display:flex; flex-direction:column;
              align-items:center; justify-content:center; z-index:100; }
   .overlay.hidden { display:none; }
   .overlay h1 { font-size:42px; color:#212121; margin:0 0 8px; letter-spacing:2px; }
@@ -123,11 +123,6 @@
   <div class="subtitle">3D TETRIS 10×20×10</div>
   <button id="startBtn" class="btn-primary">スタート</button>
   <button id="optionBtn" class="btn-secondary">オプション</button>
-  <div class="controlsHint">移動: ←→↑↓ / 回転: WASD (補助Q/E)
-Enter: 即落下 / Space: HOLD / Ctrl or C: 1マス下降 / P: 一時停止
-カメラ: ドラッグ=角度 / Shift+ドラッグ=移動 / ホイール=ズーム</div>
-  <div class="touchHint">下のボタンで移動・回転
-画面ドラッグ=カメラ角度 / 2本指=ズーム</div>
 </div>
 
 <div id="optionScreen" class="overlay hidden">
@@ -166,6 +161,17 @@ Enter: 即落下 / Space: HOLD / Ctrl or C: 1マス下降 / P: 一時停止
         <label class="radio-label"><input type="radio" name="transOpt" value="1"> ON</label>
         <label class="radio-label"><input type="radio" name="transOpt" value="0" checked> OFF</label>
       </div>
+    </div>
+    <div class="option-group">
+      <label class="option-label">操作説明</label>
+      <div style="color:#616161;font-size:12px;line-height:1.7;white-space:pre-line">【パソコン】
+移動: ←→↑↓ / 回転: WASD (補助Q/E)
+Enter: 即落下 / Space: HOLD
+Ctrl or C: 1マス下降 / P: 一時停止
+カメラ: ドラッグ=角度 / Shift+ドラッグ=移動 / ホイール=ズーム
+【モバイル】
+下のボタンで移動・回転
+画面ドラッグ=カメラ角度 / 2本指=ズーム</div>
     </div>
   </div>
   <button id="optionBackBtn" class="btn-secondary">戻る</button>
@@ -1452,6 +1458,20 @@ function openOptions() {
 document.getElementById('startBtn').onclick = () => {
   document.getElementById('startScreen').classList.add('hidden');
   beep();
+  let seen=null; try{seen=localStorage.getItem('tetris-help-seen')}catch(e){}
+  if (!seen) {
+    try{localStorage.setItem('tetris-help-seen','1')}catch(e){}
+    const mobile=document.body.classList.contains('mobile');
+    document.getElementById('bannerBody').style.textAlign='left';
+    showBanner('はじめに',
+      '10×20×10の立体の中で\nブロックを落として面をそろえる\n3Dテトリスです。\n\n' +
+      (mobile
+        ? '下のボタンで移動・回転\nHOLD / 1マス↓ / 即落下ボタンあり\n画面ドラッグ=カメラ角度\n2本指=ズーム'
+        : '移動: ←→↑↓\n回転: WASD (補助Q/E)\nEnter: 即落下 / Space: HOLD\nCtrl or C: 1マス下降 / P: 一時停止\nカメラ: ドラッグ=角度\nShift+ドラッグ=移動 / ホイール=ズーム') +
+      '\n\n操作説明はオプションでも見られます。\nモバイル/パソコンもオプションで\n切り替えられます。',
+      [{ t:'スタート', primary:true, f:() => { hideBanner(); restartGame(); } }]);
+    return;
+  }
   restartGame();
 };
 document.getElementById('optionBtn').onclick = () => openOptions();
@@ -1564,10 +1584,10 @@ window.addEventListener('keydown', e => {
   if (code==='ControlLeft' || code==='ControlRight' || code==='KeyC') { stepDown(); return; }
 });
 
-function setViewMode(m){document.body.classList.toggle('mobile',m==='mobile');document.body.classList.toggle('pc',m!=='mobile');document.querySelectorAll('input[name=viewMode]').forEach(r=>r.checked=r.value===m);try{localStorage.setItem('tetris-viewmode',m)}catch(e){} if(typeof fitCanvas==='function')fitCanvas();}
+function setViewMode(m,save){document.body.classList.toggle('mobile',m==='mobile');document.body.classList.toggle('pc',m!=='mobile');document.querySelectorAll('input[name=viewMode]').forEach(r=>r.checked=r.value===m);if(save){try{localStorage.setItem('tetris-viewmode',m)}catch(e){}} if(typeof fitCanvas==='function')fitCanvas();}
 let savedMode=null;try{savedMode=localStorage.getItem('tetris-viewmode')}catch(e){}
 setViewMode(savedMode||((matchMedia('(pointer:coarse)').matches||innerWidth<=700)?'mobile':'pc'));
-document.querySelectorAll('input[name=viewMode]').forEach(r=>r.addEventListener('change',()=>setViewMode(r.value)));
+document.querySelectorAll('input[name=viewMode]').forEach(r=>r.addEventListener('change',()=>setViewMode(r.value,true)));
 let mobileCamInit = false;
 function fitCanvas() {
   const tc = document.getElementById('touchControls');

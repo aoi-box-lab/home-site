@@ -141,11 +141,11 @@ RANK=$(sort -t: -k2 -nr "$SCORES" | head -20 | sed 's/^\([0-9]*\):/\1番  /')
 if [ -n "$RANK" ]; then printf '%s\n' "$RANK"; else echo 'まだ記録なし'; fi
 cat <<'EOF'
 </pre></div></div>
-<div id=startmenu style="display:none;position:fixed;left:2px;bottom:30px;width:230px;background:linear-gradient(90deg,#000080 0 24px,#c0c0c0 24px);padding:3px 3px 3px 27px;z-index:10000;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #dfdfdf,inset -2px -2px #808080,inset 2px 2px #fff">
-<span style="position:absolute;left:4px;top:6px;writing-mode:vertical-rl;color:#fff;font-weight:bold;font-size:15px;letter-spacing:1px">青い箱の研究室</span><button style="display:block;width:100%;text-align:left;box-shadow:none" onclick="toggleStart();show('main')">青い箱の研究室の550円サーバー</button>
+<div id=startmenu style="display:none;position:fixed;left:2px;bottom:30px;width:280px;background:#c0c0c0;padding:3px;z-index:10000;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #dfdfdf,inset -2px -2px #808080,inset 2px 2px #fff">
+<div style="flex:none;width:24px;background:#000080;color:#fff;font-weight:bold;font-size:15px;letter-spacing:1px;writing-mode:vertical-rl;text-align:center;padding:6px 0"></div><div style="flex:1;min-width:0"><button style="display:block;width:100%;text-align:left;box-shadow:none" onclick="toggleStart();show('main')">青い箱の研究室の550円サーバー</button>
 <button style="display:block;width:100%;text-align:left;box-shadow:none" onclick="toggleStart();show('auth')">新規登録/ログイン</button>
 <button style="display:block;width:100%;text-align:left;box-shadow:none" onclick="toggleStart();show('games')">ゲーム</button>
-<button style="display:block;width:100%;text-align:left;box-shadow:none" onclick="toggleStart();show('rank')">ランキング</button></div>
+<button style="display:block;width:100%;text-align:left;box-shadow:none" onclick="toggleStart();show('rank')">ランキング</button></div></div>
 <div id=taskbar><button id=startbtn onclick="toggleStart()"><b>スタート</b></button><span id=tasksp style="flex:1"></span><span id=clock style="align-self:center;padding:2px 8px;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080"></span></div>
 <script>
 
@@ -155,7 +155,7 @@ function setMode(m){document.body.classList.toggle('mobile',m=='mobile');
 let savedMode='';try{savedMode=localStorage.getItem('viewmode')||''}catch(e){}
 setMode(savedMode||((innerWidth<=700||(matchMedia('(pointer:coarse)').matches&&innerWidth<900))?'mobile':'pc'));
 let zTop=10;function tick(){const d=new Date();document.getElementById('clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}tick();setInterval(tick,1000);
-function toggleStart(){const m=document.getElementById('startmenu');m.style.display=m.style.display=='block'?'none':'block'}
+function toggleStart(){const m=document.getElementById('startmenu');m.style.display=m.style.display=='flex'?'none':'flex'}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#startmenu,#startbtn'))document.getElementById('startmenu').style.display='none'});
 function syncTask(){document.querySelectorAll('.modal').forEach(m=>{let t=document.querySelector('#taskbar [data-win="'+m.id+'"]');
  if(m.style.display=='block'||t){if(!t){t=document.createElement('button');t.dataset.win=m.id;t.textContent=m.querySelector('.bar .title').textContent;
