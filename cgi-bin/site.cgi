@@ -33,6 +33,7 @@ fi
 CUR=$(cat "$COUNT"); case "$VID" in ''|*[!0-9]*) VID="";; *) [ "$VID" -gt "$CUR" ] && VID="";; esac
 if [ -z "$VID" ]; then
   N=$(cat "$COUNT"); N=$((N+1)); echo "$N" > "$COUNT"; VID=$N
+  echo "$VID:null" >> "$SCORES"
   printf 'Set-Cookie: vid=%s; Path=/; Max-Age=31536000\r\n' "$VID"
 fi
 N=$(cat "$COUNT")
@@ -138,7 +139,7 @@ cat <<EOF
 <input name=q size=6 placeholder="番号" required pattern="[0-9]+" style="width:80px"> <button>ユーザー検索</button></form>
 <pre>
 EOF
-RANK=$(sort -t: -k2 -nr "$SCORES" | head -20 | sed 's/^\([0-9]*\):/\1番  /')
+RANK=$(awk -F: '$2!="null"{print $2, $1}' "$SCORES" | sort -nr | head -20 | awk '{s[NR]=$1;n[NR]=$2;if(length($1)>ws)ws=length($1);if(length($2)>wn)wn=length($2)}END{wr=length(NR);for(i=1;i<=NR;i++)printf "%*d位  %*d番  %*d\n",wr,i,wn,n[i],ws,s[i]}')
 if [ -n "$RANK" ]; then printf '%s\n' "$RANK"; else echo 'まだ記録なし'; fi
 cat <<'EOF'
 </pre></div></div>
