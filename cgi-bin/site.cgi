@@ -93,12 +93,16 @@ body.mobile #startmenu button{height:42px}
 .ico{display:block;width:32px;height:32px;margin:0 auto 3px;background:#c3c3c3;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;position:relative}
 .ico:before{content:'';position:absolute;left:5px;right:5px;top:5px;height:6px;background:#000080}
 .ico:after{content:'';position:absolute;left:8px;right:8px;top:16px;height:8px;background:#fff;box-shadow:inset 1px 1px #808080}
+.ico.server{background:#c3c3c3}.ico.server:before{left:6px;right:6px;top:6px;height:20px;background:#808080;box-shadow:inset 1px 1px #fff,inset -1px -1px #0a0a0a}.ico.server:after{left:9px;right:9px;top:10px;height:3px;background:#0f0;box-shadow:0 6px #000080}
+.ico.game{background:#000}.ico.game:before{left:6px;top:6px;width:8px;height:8px;right:auto;background:#f00;box-shadow:8px 0 #ff0,8px 8px #0f0,16px 8px #00f}.ico.game:after{display:none}
+.ico.rank{background:#fff}.ico.rank:before{left:6px;top:18px;width:5px;height:8px;right:auto;background:#808080;box-shadow:8px -6px #c0c0c0,16px -12px #000080}.ico.rank:after{display:none}
+.ico.key{background:#ffffe1}.ico.key:before{left:7px;top:7px;width:10px;height:10px;right:auto;border:3px solid #808000;border-radius:50%;background:none}.ico.key:after{left:17px;top:17px;width:10px;height:3px;right:auto;background:#808000;box-shadow:6px 3px #808000;transform:rotate(45deg)}
 </style>
 <div id=icons>
-<button class=icon onclick="show('main')"><span class=ico></span>550円サーバー</button>
-<button class=icon onclick="show('games')"><span class=ico></span>ゲーム</button>
-<button class=icon onclick="show('rank')"><span class=ico></span>ランキング</button>
-<button class=icon onclick="show('auth')"><span class=ico></span>新規登録/ログイン</button>
+<button class=icon onclick="show('main')"><span class="ico server"></span>550円サーバー</button>
+<button class=icon onclick="show('games')"><span class="ico game"></span>ゲーム</button>
+<button class=icon onclick="show('rank')"><span class="ico rank"></span>ランキング</button>
+<button class=icon onclick="show('auth')"><span class="ico key"></span>新規登録/ログイン</button>
 </div>
 <div class=modal id=main style="display:block"><div class=win style="width:min(460px,94vw)"><div class=bar><span class=title>青い箱の研究室の550円サーバー</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('main')"><i class=cls></i></button></span></div>
 <p>訪問者カウンタ</p><div class=count>$N</div>
