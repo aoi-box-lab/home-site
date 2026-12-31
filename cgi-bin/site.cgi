@@ -88,7 +88,7 @@ body.mobile #taskbar button[data-win]{display:none}
 body.mobile #startmenu{width:min(280px,94vw)}
 body.mobile #startmenu button{height:42px}
 </style>
-<div class=modal id=main style="display:block"><div class=win style="width:min(460px,94vw)"><div class=bar><span class=title>青い箱の研究室の550円サーバー</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" disabled style="color:#808080;text-shadow:1px 1px #fff"><i class=cls></i></button></span></div>
+<div class=modal id=main style="display:block"><div class=win style="width:min(460px,94vw)"><div class=bar><span class=title>青い箱の研究室の550円サーバー</span><span class=btns><button class=x onclick="minWin(this)"><i class=min></i></button><button class=x onclick="maxWin(this)"><i></i></button><button class="x close" onclick="hide('main')"><i class=cls></i></button></span></div>
 <p>訪問者カウンタ</p><div class=count>$N</div>
 <p>あなたは ${VID} 番目の訪問者です</p>
 EOF
