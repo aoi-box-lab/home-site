@@ -5,6 +5,7 @@ touch "$USERS" "$SESS" "$SCORES"; [ -f "$COUNT" ] || echo 0 > "$COUNT"
 field() { printf '%s' "$BODY" | tr '&' '\n' | sed -n "s/^$1=//p" | head -1; }
 hashpw() { printf '%s' "$1:$2" | sha256sum | cut -d' ' -f1; }
 VID=$(printf '%s' "$HTTP_COOKIE" | sed -n 's/.*vid=\([0-9]*\).*/\1/p')
+if [ "$REQUEST_METHOD" = "GET" ]; then echo "$(date '+%Y-%m-%d %H:%M:%S') ${HTTP_CF_CONNECTING_IP:-$REMOTE_ADDR} vid=${VID:-none}" >> "$DATA/visits.txt"; fi
 MSG=""
 if [ "$REQUEST_METHOD" = "POST" ]; then
   BODY=$(dd bs=1 count="${CONTENT_LENGTH:-0}" 2>/dev/null)
