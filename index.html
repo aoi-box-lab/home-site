@@ -1,5 +1,6 @@
 <!doctype html><meta charset=utf-8><title>個人サイト</title>
 <p id=s>移動中…</p>
+<script src="cookie.js"></script>
 <script>
 fetch('tunnel-url.txt?x='+Date.now()).then(r=>r.text()).then(t=>{const u=t.trim();if(/^https:\/\/[a-z-]+\.trycloudflare\.com$/.test(u))location.replace(u+'/cgi-bin/site');else s.textContent='準備中';}).catch(()=>s.textContent='準備中');
 </script>
