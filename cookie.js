@@ -1,2 +1,1 @@
-const vid = localStorage.getItem("vid");
-if (vid) document.currentScript.dataset.vid = vid;
+window.__vid = localStorage.getItem("vid") || "";
